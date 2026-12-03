@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Container } from '@/components/ui/Container';
+import { donorCatalogHref } from '@/lib/donors/routes';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSitePhone } from '@/components/ui/SitePhoneLink';
@@ -49,6 +50,7 @@ const InstagramIcon = () => (
 
 export default function Footer() {
     const t = useTranslations('Footer');
+    const catalogLabels = useTranslations('Navbar.items.treatments.links');
     const locale = useLocale();
     const isEs = locale === 'es';
     const route = (es: string, en: string) => (isEs ? es : en);
@@ -63,6 +65,8 @@ export default function Footer() {
                 { name: t('sections.treatments.links.egg_donation'), href: route('/ovodon', '/ovodon') },
                 { name: t('sections.treatments.links.sperm_treatment'), href: route('/donacion-de-espermatozoides', '/sperm-donation') },
                 { name: t('sections.treatments.links.sperm_donation'), href: route('/programa-donacion-lifestart', '/lifestart-donation-program') },
+                { name: catalogLabels('egg_donor_catalog'), href: donorCatalogHref('egg', locale) },
+                { name: catalogLabels('sperm_donor_catalog'), href: donorCatalogHref('sperm', locale) },
                 { name: t('sections.treatments.links.ropa'), href: route('/metodo-ropa', '/ropa-method') },
                 { name: t('sections.treatments.links.preservation'), href: route('/preservacion-de-la-fertilidad', '/fertility-preservation') },
             ]

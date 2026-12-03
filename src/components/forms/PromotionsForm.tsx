@@ -1,5 +1,6 @@
 'use client';
 
+import { trackLeadSuccess } from '@/lib/analytics'
 import { useEffect, useState } from 'react';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, CheckCircle2, Send } from 'lucide-react';
@@ -94,9 +95,7 @@ export default function PromotionsForm({ locale }: PromotionsFormProps) {
             }
 
             setStatus('success');
-            if (typeof window.gtagSendEvent === 'function') {
-                window.gtagSendEvent();
-            }
+            trackLeadSuccess();
             setMessage(isEs ? 'Gracias. Nuestro equipo te contactará pronto.' : 'Thank you. Our team will contact you soon.');
             setFormData({ nombre: '', email: '', telefono: '', promocion: '', mensaje: '' });
             setCaptchaToken(null);

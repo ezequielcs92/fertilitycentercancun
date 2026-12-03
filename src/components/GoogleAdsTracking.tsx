@@ -2,8 +2,13 @@
 
 import { useEffect } from 'react';
 import Script from 'next/script';
+import { GA4_ID, trackAnalyticsEvent } from '@/lib/analytics';
+import { donorCatalogHref } from '@/lib/donors/routes';
 
 const ADS_ID = 'AW-984765742';
+const catalogPaths = new Set((['es', 'en'] as const).flatMap(locale =>
+    (['egg', 'sperm'] as const).map(type => donorCatalogHref(type, locale))
+));
 const CONVERSION_WA = 'AW-984765742/bVsUCIn79LYaEK6qydUD';
 const CONVERSION_LLAMADA = 'AW-984765742/h1aNCI2WjrIbEK6qydUD';
 
@@ -13,7 +18,6 @@ declare global {
         gtag: (...args: unknown[]) => void;
         gtag_report_conversion_wa: (url?: string) => boolean;
         gtag_report_conversion_llamada: (url?: string) => boolean;
-        gtagSendEvent: (url?: string) => boolean;
     }
 }
 
@@ -23,6 +27,7 @@ function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
 gtag('config', '${ADS_ID}');
+${GA4_ID ? `gtag('config', '${GA4_ID}', { allow_google_signals: false, allow_ad_personalization_signals: false });` : ''}
 
 function gtag_report_conversion_wa(url) {
   var callback = function () {
@@ -52,19 +57,6 @@ function gtag_report_conversion_llamada(url) {
 }
 window.gtag_report_conversion_llamada = gtag_report_conversion_llamada;
 
-function gtagSendEvent(url) {
-  var callback = function () {
-    if (typeof url === 'string') {
-      window.location = url;
-    }
-  };
-  gtag('event', 'gracias_general', {
-    'event_callback': callback,
-    'event_timeout': 2000
-  });
-  return false;
-}
-window.gtagSendEvent = gtagSendEvent;
 `;
 
 export default function GoogleAdsTracking() {
@@ -76,13 +68,17 @@ export default function GoogleAdsTracking() {
 
             const href = anchor.getAttribute('href') ?? '';
             if (href.startsWith('tel:')) {
+                trackAnalyticsEvent('phone_click');
                 if (typeof window.gtag_report_conversion_llamada === 'function') {
                     window.gtag_report_conversion_llamada();
                 }
             } else if (/wa\.me|whatsapp\.com/.test(href)) {
+                trackAnalyticsEvent('whatsapp_click');
                 if (typeof window.gtag_report_conversion_wa === 'function') {
                     window.gtag_report_conversion_wa();
                 }
+            } else if (anchor.origin === window.location.origin && catalogPaths.has(anchor.pathname.replace(/\/$/, ''))) {
+                trackAnalyticsEvent('donor_catalog_click');
             }
         };
 

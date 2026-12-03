@@ -1,5 +1,6 @@
 'use client'
 
+import { trackLeadSuccess } from '@/lib/analytics'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Turnstile } from '@marsidev/react-turnstile'
@@ -140,6 +141,7 @@ export default function DonorInquiryForm({ donorType, donorIds }: DonorInquiryFo
             })
 
             if (result.success) {
+                trackLeadSuccess()
                 setSubmitStatus('success')
                 setSubmitMessage(t('success'))
                 setFormData({ nombre: '', email: '', telefono: '', pais: '', mensaje: '' })

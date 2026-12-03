@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next'
 import { createPublicClient } from '@/lib/supabase/public'
 import { getIndexablePages } from '@/content/pages/registry'
-import { donorCatalogSeoPath } from '@/lib/donors/routes'
+import { getDonors } from '@/lib/donors/feed'
+import { donorCatalogSeoPath, donorDetailHref } from '@/lib/donors/routes'
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://fertilitycentercancun.com').replace(/\/$/, '')
 
@@ -82,5 +83,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         console.error('No se pudieron cargar los posts para el sitemap:', error)
     }
 
-    return [...fixedPages, ...contentPages, ...blogPosts]
+    const donorPages = await Promise.all((['es', 'en'] as const).flatMap((locale) =>
+        (['egg', 'sperm'] as const).map(async (type) => {
+            const donors = await getDonors(type, locale)
+            return donors.map(({ id }) => ({
+                url: siteUrl + donorDetailHref(type, locale, id),
+                changeFrequency: 'daily' as const,
+                priority: 0.6,
+            }))
+        })
+    ))
+
+    const entries = [...fixedPages, ...contentPages, ...blogPosts, ...donorPages.flat()]
+    return [...new Map(entries.map(entry => [entry.url, entry])).values()]
 }

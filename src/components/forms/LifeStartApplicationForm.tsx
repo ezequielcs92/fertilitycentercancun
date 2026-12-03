@@ -1,5 +1,6 @@
 'use client'
 
+import { trackLeadSuccess } from '@/lib/analytics'
 import { useEffect, useState } from 'react'
 import { Turnstile } from '@marsidev/react-turnstile'
 import { useLocale } from 'next-intl'
@@ -145,6 +146,7 @@ export default function LifeStartApplicationForm() {
             })
 
             if (result.success) {
+                trackLeadSuccess()
                 setSubmitStatus('success')
                 setSubmitMessage(result.message)
                 setValues(EMPTY_FORM)

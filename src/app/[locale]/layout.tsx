@@ -100,7 +100,7 @@ export default async function LocaleLayout({
     return (
         <NextIntlClientProvider messages={messages}>
             <JsonLd data={clinicGraph()} />
-            <UtmTracker />
+            <React.Suspense fallback={null}><UtmTracker /></React.Suspense>
             <FloatingElements />
             <div className="relative z-10">
                 <Navbar />

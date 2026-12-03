@@ -1,10 +1,21 @@
 import type { NextConfig } from "next";
+import legacyRedirects from './src/data/legacy-redirects.json';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Resolve the legacy URL in one hop, before normalizing other trailing slashes.
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      ...Object.entries(legacyRedirects).map(([source, destination]) => ({
+        source, destination, statusCode: 301,
+      })),
+      { source: '/:path+/', destination: '/:path+', permanent: true },
+    ];
+  },
   images: {
     // Optimización activa: Next sirve WebP/AVIF redimensionado. Requiere `sharp`
     // en dependencies (ya declarado) también en el runtime standalone.
