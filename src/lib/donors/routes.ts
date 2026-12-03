@@ -50,6 +50,15 @@ export function donorCatalogHref(type: DonorType, locale: string): string {
     return `/${current}/${DONOR_CATALOG_SLUGS[type][current]}`
 }
 
+// A translated Next.js route can pass a percent-encoded dynamic segment.
+export function donorIdFromRoute(segment: string): string {
+    try {
+        return decodeURIComponent(segment)
+    } catch {
+        return segment
+    }
+}
+
 export function donorDetailHref(type: DonorType, locale: string, id: string): string {
     return `${donorCatalogHref(type, locale)}/${encodeURIComponent(id)}`
 }

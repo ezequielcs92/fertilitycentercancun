@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
 import React from 'react';
+import HtmlDocument from '@/components/layout/HtmlDocument';
 import FloatingElements from '@/components/ui/FloatingElements';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -98,17 +99,19 @@ export default async function LocaleLayout({
     const messages = await getMessages();
 
     return (
-        <NextIntlClientProvider messages={messages}>
-            <JsonLd data={clinicGraph()} />
-            <React.Suspense fallback={null}><UtmTracker /></React.Suspense>
-            <FloatingElements />
-            <div className="relative z-10">
-                <Navbar />
-                {children}
-                <Footer />
-            </div>
-            {/* <PromoPopup /> */}
-            <GoogleAdsTracking />
-        </NextIntlClientProvider>
+        <HtmlDocument locale={locale}>
+            <NextIntlClientProvider messages={messages}>
+                <JsonLd data={clinicGraph()} />
+                <React.Suspense fallback={null}><UtmTracker /></React.Suspense>
+                <FloatingElements />
+                <div className="relative z-10">
+                    <Navbar />
+                    {children}
+                    <Footer />
+                </div>
+                {/* <PromoPopup /> */}
+                <GoogleAdsTracking />
+            </NextIntlClientProvider>
+        </HtmlDocument>
     );
 }

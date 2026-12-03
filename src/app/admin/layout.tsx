@@ -3,12 +3,17 @@ import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import { getAdminUser } from '@/lib/auth/admin';
 import { logout } from '@/lib/actions/auth';
+import HtmlDocument from '@/components/layout/HtmlDocument';
 import AdminShell from '@/components/admin/AdminShell';
 
 // La sesión se comprueba en cada request: el panel nunca debe cachearse.
 export const dynamic = 'force-dynamic';
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+    return <HtmlDocument><AdminContent>{children}</AdminContent></HtmlDocument>;
+}
+
+async function AdminContent({ children }: { children: React.ReactNode }) {
     const user = await getAdminUser();
 
     // El middleware ya redirige a /login cuando no hay sesión. Aquí cubrimos el

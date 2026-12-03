@@ -76,7 +76,7 @@ function sanitizeDonorIds(ids: string[] | undefined): string[] {
     return ids
         .filter((id): id is string => typeof id === 'string')
         .map((id) => id.trim())
-        .filter((id) => /^[A-Za-z0-9-]{1,24}$/.test(id))
+        .filter((id) => /^[\p{L}\p{N}-]{1,24}$/u.test(id))
         .slice(0, 10)
 }
 

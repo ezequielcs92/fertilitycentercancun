@@ -6,10 +6,18 @@ import BlogGrid from '@/components/blog/BlogGrid';
 import { getPublishedPosts, getCategoriesTranslated, type Category } from '@/lib/actions/posts';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
+import { buildRouteMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
 
-
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return buildRouteMetadata({
+    locale,
+    es: { path: 'blog', title: 'Blog', description: 'Artículos de Advanced Fertility Center Cancún sobre fertilidad y reproducción asistida.' },
+    en: { path: 'blog', title: 'Blog', description: 'Articles from Advanced Fertility Center Cancún about fertility and assisted reproduction.' },
+  });
+}
 
 export default async function Page({
   params
