@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import InternationalAdvisor from '@/components/sections/InternationalAdvisor';
 import InnerPageLayout from '@/components/layout/InnerPageLayout';
 import { CheckCircle2, HeartHandshake } from 'lucide-react';
 
@@ -53,6 +54,8 @@ export default function Page() {
           </article>
         ))}
       </div>
+
+      <InternationalAdvisor locale="en" />
 
       <div className="bg-brand-violet rounded-[2.5rem] p-10 text-white shadow-xl">
         <HeartHandshake className="w-10 h-10 text-brand-green mb-4" />
