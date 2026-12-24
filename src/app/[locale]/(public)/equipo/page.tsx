@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { buildRouteMetadata } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
+import InternationalAdvisor, { internationalAdvisor } from '@/components/sections/InternationalAdvisor';
 import { physicianGraph } from '@/lib/schema';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -119,17 +120,21 @@ function MemberCard({ name, role, image }: { name: string; role: string; image: 
 export default async function MedicalTeamPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const isEs = locale === 'es';
+  const advisor = internationalAdvisor[isEs ? 'es' : 'en'];
 
   return (
     <>
     <JsonLd
       data={physicianGraph(
         isEs ? 'es' : 'en',
-        specialists.map((person) => ({
-          name: person.name,
-          jobTitle: isEs ? person.roleEs : person.roleEn,
-          image: person.image,
-        })),
+        [
+          ...specialists.map((person) => ({
+            name: person.name,
+            jobTitle: isEs ? person.roleEs : person.roleEn,
+            image: person.image,
+          })),
+          { name: advisor.name, jobTitle: advisor.role, image: internationalAdvisor.image },
+        ],
       )}
     />
     <InnerPageLayout
@@ -155,6 +160,8 @@ export default async function MedicalTeamPage({ params }: { params: Promise<{ lo
           <MemberCard key={member.name} name={member.name} role={isEs ? member.roleEs : member.roleEn} image={member.image} />
         ))}
       </div>
+
+      <InternationalAdvisor locale={isEs ? 'es' : 'en'} />
 
       {/* Support team */}
       <h2 className="text-2xl font-serif text-brand-violet mb-8">
